@@ -12,7 +12,7 @@ were crawled by the Internet Archive, so it was possible to save it.  An example
 
 Open [CI runs](https://github.com/mikesphar/DynamicTemplates/actions/workflows/ci.yml),
 select a successful run on `main`, and scroll to **Artifacts**. Sign in to GitHub to download.
-Pushes and pull requests build both packages automatically. You can also select **Run workflow**.
+Pushes to `main` and pull requests build both packages automatically. You can also select **Run workflow**.
 
 - **Mac with Apple Silicon** — Open `diyp-macOS-arm64.dmg` and drag `diyp.app` to Applications.
   The app is ad hoc signed and has no Apple notarization. Gatekeeper may require approval
@@ -27,7 +27,7 @@ scheduled to be disabled on May 19, 2027. The build will need a replacement by t
 
 ## Build instructions
 
-GitHub Actions builds `diyp` on Ubuntu 24.04 for every push and pull request.
+GitHub Actions builds `diyp` on Ubuntu 24.04 for pushes to `main` and pull requests.
 It also checks that the application stays open for five seconds using Qt’s offscreen platform.
 
 To build locally on Ubuntu 24.04, run these commands from the repository root:
