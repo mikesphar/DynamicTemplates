@@ -86,7 +86,7 @@ jobs:
           arch: win64_mingw81
           tools: 'tools_mingw,qt.tools.win64_mingw810'
 
-      - name: Build and bundle Qt and MinGW runtimes
+      - name: Build Windows application
         shell: cmd
         run: |
           set "PATH=%IQTA_TOOLS%\mingw810_64\bin;%PATH%"
@@ -97,12 +97,22 @@ jobs:
           mkdir package
           copy release\diyp.exe package\ || exit /b 1
           copy ..\LICENSE.txt package\ || exit /b 1
-          rem Qt 5 plugin discovery fails on the hosted runner. Stage release plugins explicitly.
-          windeployqt --release --compiler-runtime --no-plugins package\diyp.exe || exit /b 1
-          mkdir package\platforms package\printsupport package\styles package\imageformats
-          for %%P in (platforms\qwindows printsupport\windowsprintersupport styles\qwindowsvistastyle imageformats\qsvg imageformats\qjpeg imageformats\qico) do (
-            copy "%QT_ROOT_DIR%\plugins\%%P.dll" "package\%%P.dll" || exit /b 1
-          )
+
+      - name: Bundle release libraries and plugins
+        working-directory: build/package
+        run: |
+          # Qt 5's windeployqt fails during plugin discovery on this runner.
+          foreach ($module in 'Core', 'Gui', 'PrintSupport', 'Svg', 'Widgets') {
+            Copy-Item "$env:QT_ROOT_DIR\bin\Qt5$module.dll" .
+          }
+          foreach ($dll in 'libgcc_s_seh-1.dll', 'libstdc++-6.dll', 'libwinpthread-1.dll') {
+            Copy-Item "$env:IQTA_TOOLS\mingw810_64\bin\$dll" .
+          }
+          foreach ($group in 'platforms', 'printsupport', 'styles', 'imageformats') {
+            New-Item -ItemType Directory -Path $group
+            Copy-Item "$env:QT_ROOT_DIR\plugins\$group\*.dll" $group -Exclude '*d.dll'
+          }
+          Set-Content qt.conf "[Paths]`nPrefix=.`nPlugins=." -Encoding ascii
 
       - name: Test portable application
         run: python .github/smoke.py build/package/diyp.exe
