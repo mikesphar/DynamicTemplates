@@ -10,13 +10,18 @@ were crawled by the Internet Archive, so it was possible to save it.  An example
 
 ## Build instructions
 
-The 2009 code was updated to work with Qt5 on Ubuntu 18.04 and 20.04.
-To build the `diyp` executable:
+GitHub Actions builds `diyp` on Ubuntu 24.04 for every push and pull request.
+It also checks that the application stays open for five seconds using Qt’s offscreen platform.
 
-```
-sudo apt install qt5-qmake qt5-default libqt5svg5-dev
-qmake
-make
+To build locally on Ubuntu 24.04, run these commands from the repository root:
+
+```sh
+sudo apt update
+sudo apt install build-essential qt5-qmake qtbase5-dev libqt5svg5-dev
+mkdir -p build
+cd build
+qmake -qt=5 ../DynamicTemplates.pro
+make -j"$(nproc)"
 ```
 
 ## Dynamic Templates v2.05 announcement
