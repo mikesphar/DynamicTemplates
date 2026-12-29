@@ -93,7 +93,12 @@ jobs:
           mkdir package
           copy release\diyp.exe package\ || exit /b 1
           copy ..\LICENSE.txt package\ || exit /b 1
-          windeployqt --release --compiler-runtime package\diyp.exe || exit /b 1
+          rem Qt 5 plugin discovery fails on the hosted runner. Stage release plugins explicitly.
+          windeployqt --release --compiler-runtime --no-plugins package\diyp.exe || exit /b 1
+          mkdir package\platforms package\printsupport package\styles package\imageformats
+          for %%P in (platforms\qwindows printsupport\windowsprintersupport styles\qwindowsvistastyle imageformats\qsvg imageformats\qjpeg imageformats\qico) do (
+            copy "%QT_ROOT_DIR%\plugins\%%P.dll" "package\%%P.dll" || exit /b 1
+          )
 
       - name: Test portable application
         run: python .github/smoke.py build/package/diyp.exe
