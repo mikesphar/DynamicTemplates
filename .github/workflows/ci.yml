@@ -51,7 +51,8 @@ jobs:
           cd build
           qmake ../DynamicTemplates.pro CONFIG+=release
           make -j"$(sysctl -n hw.logicalcpu)"
-          macdeployqt diyp.app -always-overwrite
+          macdeployqt diyp.app -verbose=1
+          otool -L diyp.app/Contents/PlugIns/platforms/libqcocoa.dylib
           codesign --force --deep --sign - diyp.app
           codesign --verify --deep --strict diyp.app
 
