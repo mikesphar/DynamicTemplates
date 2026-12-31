@@ -29,7 +29,7 @@
 
 void RenderArea::onePagePerDayDrawPage ( QPainter* painter, bool leftPage, int whatKind )
 {
-	QFont foo ( "Blue Highway" ) ;
+	QFont foo ( theFont.family() ) ;
 	QPen thePen(Qt::white, penWidth, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin);
 	QBrush theBrush ( Qt::white, Qt::SolidPattern ) ;
 	qreal whereToDraw ;

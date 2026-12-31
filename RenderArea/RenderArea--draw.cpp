@@ -550,7 +550,7 @@ void RenderArea::credits ( QPainter* painter )
 {
 	return;
 
-	QFont werdz ( "Blue Highway" ) ;
+	QFont werdz ( theFont.family() ) ;
 	
 	QPen thePen(lineColors[0], penWidth, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin);
 	QBrush theBrush ( lineColors[0], Qt::SolidPattern ) ;
@@ -571,7 +571,7 @@ void RenderArea::credits ( QPainter* painter )
 
 void RenderArea::TBD ( QPainter* painter )
 {
-	QFont werdz ( "Blue Highway" ) ;
+	QFont werdz ( theFont.family() ) ;
 	
 	QPen thePen(Qt::white, penWidth, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin);
 	QBrush theBrush ( Qt::white, Qt::SolidPattern ) ;

@@ -25,6 +25,9 @@ Both packages include Qt. CI checks that each bundled application stays open for
 The Mac build uses [Homebrew Qt 5](https://formulae.brew.sh/formula/qt@5),
 scheduled to be disabled on May 19, 2027. The build will need a replacement by then.
 
+The app includes [Blue Highway D Regular](fonts/README.md) for planner text.
+Qt loads it only for this application. No system font installation is needed.
+
 ## Build instructions
 
 GitHub Actions builds `diyp` on Ubuntu 24.04 for pushes to `main` and pull requests.
@@ -61,7 +64,6 @@ This is multi-platform software. Below are download links for pre-built, static,
 
 I would like to believe the application is intuitive easy to use, but what I call easy may not be so for other folks, so here are some basic instructions.
 
-* Be sure you have the font "Blue Highway" installed as it is hard coded into the application
 * Use the "Page Size" tab to set paper size and margins
 * Use the calendar widget and the First/Last selectors to set your page range.
 * The Qt date widget is a bit non-intuitive. Here's how to "do it". (I'm doing this a step at a time with a copy of the application running as I type this - Two Pages per Day template - originally posted 30 May 2008) The default date selection is today for both first/last. The widgets are set so that the last day must be AFTER the first day, so you should start by setting the LAST day.

@@ -20,6 +20,22 @@
 #include <QtDebug>  // this is here for debugging 
 
 #include "RenderArea.h"
+#include <QFontDatabase>
+#include <cstdlib>
+
+static QString plannerFontFamily()
+{
+    const int id = QFontDatabase::addApplicationFont(":/fonts/BlueHighwayD.otf");
+    const QStringList families = QFontDatabase::applicationFontFamilies(id);
+    for (const QString &family : families) {
+        if (family == "Blue Highway" || family == "Blue Highway D")
+            return family;
+    }
+    qWarning() << "Could not register bundled Blue Highway font" << families;
+    if (qEnvironmentVariableIsSet("DIYP_REQUIRE_BUNDLED_FONT"))
+        std::exit(EXIT_FAILURE);
+    return QStringLiteral("Blue Highway");
+}
 
 RenderArea::RenderArea(QWidget *parent) : QWidget(parent)
 {	scale = 25.0 ;
@@ -32,7 +48,8 @@ RenderArea::RenderArea(QWidget *parent) : QWidget(parent)
 	linesPer = 4 ;
 	itIsInches = true ; // false means centimeters
 	theStyle = 0 ;
-	theFont = QFont ( "Blue Highway" ) ;
+	static const QString family = plannerFontFamily();
+    theFont = QFont(family);
 	weekStart = Qt::Sunday ;
 	whatKind = CAL_DAY ;
 	

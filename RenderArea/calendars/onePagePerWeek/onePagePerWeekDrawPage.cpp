@@ -29,7 +29,7 @@
 
 void RenderArea::onePagePerWeekDrawPage ( QPainter* painter, bool leftPage, bool linez )
 {
-	QFont foo ( "Blue Highway" ) ;
+	QFont foo ( theFont.family() ) ;
 	painter->setFont ( foo ) ;
 	
 	QDate dateToDraw = today ;

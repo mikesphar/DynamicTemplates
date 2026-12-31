@@ -4,6 +4,7 @@
 
 TEMPLATE = app
 TARGET = diyp
+RESOURCES += fonts.qrc
 DEPENDPATH += . \
               RenderArea \
               RenderArea/notes \

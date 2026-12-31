@@ -27,7 +27,7 @@
 
 void RenderArea::twoPagePerYearDrawPage ( QPainter* painter, bool leftPage )
 {
-	QFont foo ( tr("Blue Highway") ) ;
+	QFont foo ( theFont.family() ) ;
 	painter->setFont ( foo ) ;
 	
 	QPen thePen(Qt::white, penWidth, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin);

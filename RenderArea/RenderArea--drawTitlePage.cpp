@@ -50,7 +50,7 @@ void RenderArea::drawTitlePage ( QPainter* painter )
     const QChar   emdash  ( 0x2014 ) ;   // —
     const QChar   endash  ( 0x2013 ) ;   // –  (used in year spans)
 
-    QFont werdz ( "Blue Highway" ) ;
+    QFont werdz ( theFont.family() ) ;
     QFont dayz  ( "Monaco" ) ;
 
     QPen   thePen   ( Qt::white, penWidth, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin ) ;
