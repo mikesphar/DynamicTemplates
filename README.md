@@ -8,9 +8,26 @@ back in 2009, but lost when the website was reorganized sometime later.  Luckily
 [source code](https://web.archive.org/web/20160321035719/http://www.diyplanner.com/files/Dynamic%20Templates%20v2.05a%20source.zip)
 were crawled by the Internet Archive, so it was possible to save it.  An example of the page-per-day, "DIY3 Right Hand Style" template formatted for the reMarkable2 e-ink tablet shown above is in [example-diy-planner.pdf](example-diy-planner.pdf) (page size 14.0x19.4cm, margins 0,0,1.5,0, line spacing 0.6cm).
 
+## Download a desktop build
+
+Open [CI runs](https://github.com/mikesphar/DynamicTemplates/actions/workflows/ci.yml),
+select a successful run on `main`, and scroll to **Artifacts**. Sign in to GitHub to download.
+Pushes to `main` and pull requests build both packages automatically. You can also select **Run workflow**.
+
+- **Mac with Apple Silicon** — Open `diyp-macOS-arm64.dmg` and drag `diyp.app` to Applications.
+  The app is ad hoc signed and has no Apple notarization. Gatekeeper may require approval
+  under System Settings → Privacy & Security.
+- **Windows x64** — Extract the entire `diyp-Windows-x64.zip` and run `diyp.exe` from
+  the extracted folder. Keep the bundled DLLs and plugin folders alongside it.
+  Windows may warn about the unsigned executable.
+
+Both packages include Qt. CI checks that each bundled application stays open for five seconds.
+The Mac build uses [Homebrew Qt 5](https://formulae.brew.sh/formula/qt@5),
+scheduled to be disabled on May 19, 2027. The build will need a replacement by then.
+
 ## Build instructions
 
-GitHub Actions builds `diyp` on Ubuntu 24.04 for every push and pull request.
+GitHub Actions builds `diyp` on Ubuntu 24.04 for pushes to `main` and pull requests.
 It also checks that the application stays open for five seconds using Qt’s offscreen platform.
 
 To build locally on Ubuntu 24.04, run these commands from the repository root:

@@ -1,6 +1,10 @@
 name: CI
 
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -28,13 +32,95 @@ jobs:
           make -j"$(nproc)"
 
       - name: Check headless startup
-        env:
-          QT_QPA_PLATFORM: offscreen
+        run: python3 .github/smoke.py build/diyp -platform offscreen
+
+  macos:
+    name: Package macOS (Apple Silicon)
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Build and bundle Qt
         run: |
-          # The GUI should stay open until timeout stops it.
-          status=0
-          timeout --kill-after=5s 5s ./build/diyp || status=$?
-          if [ "$status" -ne 124 ]; then
-            echo "Unexpected application exit (status $status)"
-            exit 1
-          fi
+          brew install qt@5
+          export PATH="$(brew --prefix qt@5)/bin:$PATH"
+          mkdir build
+          cd build
+          qmake ../DynamicTemplates.pro CONFIG+=release
+          make -j"$(sysctl -n hw.logicalcpu)"
+          macdeployqt diyp.app -verbose=1
+          # Qt 5 deploys libbrotlidec but misses its @rpath dependency.
+          cp -L "$(brew --prefix brotli)/lib/libbrotlicommon.1.dylib" diyp.app/Contents/Frameworks/
+          codesign --force --deep --sign - diyp.app
+          codesign --verify --deep --strict diyp.app
+
+      - name: Test bundle and create disk image
+        run: |
+          mkdir package
+          mv build/diyp.app package/
+          cp LICENSE.txt package/
+          python3 .github/smoke.py package/diyp.app/Contents/MacOS/diyp
+          ln -s /Applications package/Applications
+          hdiutil create -volname "Dynamic Templates" -srcfolder package -format UDZO diyp-macOS-arm64.dmg
+          hdiutil verify diyp-macOS-arm64.dmg
+
+      - uses: actions/upload-artifact@v7
+        with:
+          path: diyp-macOS-arm64.dmg
+          archive: false
+          if-no-files-found: error
+
+  windows:
+    name: Package Windows (x64)
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4.5.0
+        with:
+          version: '5.15.2'
+          arch: win64_mingw81
+          tools: 'tools_mingw,qt.tools.win64_mingw810'
+
+      - name: Build Windows application
+        shell: cmd
+        run: |
+          set "PATH=%IQTA_TOOLS%\mingw810_64\bin;%PATH%"
+          mkdir build
+          cd build
+          qmake -spec win32-g++ ..\DynamicTemplates.pro CONFIG+=release || exit /b 1
+          mingw32-make -j%NUMBER_OF_PROCESSORS% release || exit /b 1
+          mkdir package
+          copy release\diyp.exe package\ || exit /b 1
+          copy ..\LICENSE.txt package\ || exit /b 1
+
+      - name: Bundle release libraries and plugins
+        working-directory: build/package
+        run: |
+          # Qt 5's windeployqt fails during plugin discovery on this runner.
+          foreach ($module in 'Core', 'Gui', 'PrintSupport', 'Svg', 'Widgets') {
+            Copy-Item "$env:QT_ROOT_DIR\bin\Qt5$module.dll" .
+          }
+          foreach ($dll in 'libgcc_s_seh-1.dll', 'libstdc++-6.dll', 'libwinpthread-1.dll') {
+            Copy-Item "$env:IQTA_TOOLS\mingw810_64\bin\$dll" .
+          }
+          foreach ($group in 'platforms', 'printsupport', 'styles', 'imageformats') {
+            New-Item -ItemType Directory -Path $group
+            Copy-Item "$env:QT_ROOT_DIR\plugins\$group\*.dll" $group -Exclude '*d.dll'
+          }
+          Set-Content qt.conf "[Paths]`nPrefix=.`nPlugins=." -Encoding ascii
+
+      - name: Test portable application
+        run: py -3 .github/smoke.py build/package/diyp.exe
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: diyp-Windows-x64
+          path: build/package/
+          if-no-files-found: error
