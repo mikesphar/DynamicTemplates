@@ -52,7 +52,8 @@ jobs:
           qmake ../DynamicTemplates.pro CONFIG+=release
           make -j"$(sysctl -n hw.logicalcpu)"
           macdeployqt diyp.app -verbose=1
-          otool -L diyp.app/Contents/PlugIns/platforms/libqcocoa.dylib
+          # Qt 5 deploys libbrotlidec but misses its @rpath dependency.
+          cp -L "$(brew --prefix brotli)/lib/libbrotlicommon.1.dylib" diyp.app/Contents/Frameworks/
           codesign --force --deep --sign - diyp.app
           codesign --verify --deep --strict diyp.app
 
