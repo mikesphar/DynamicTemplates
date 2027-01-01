@@ -40,6 +40,32 @@ About shows the full version and the first 12 characters of the commit built
 from a clean directory after changing versions. Native file properties use
 the numeric release version and CI build number.
 
+## Publishing a release
+
+1. Set `VERSION.txt` to the intended numeric version in a PR and merge it.
+2. From a clean, up-to-date `main`, choose a tag. Use `v2.6.0-rc.1` for a prerelease
+   or `v2.6.0` for the stable release.
+3. Push only the selected tag. For example, to publish the first candidate:
+
+   ```sh
+   git tag v2.6.0-rc.1
+   git push origin v2.6.0-rc.1
+   ```
+
+CI rejects tags that disagree with `VERSION.txt`. Once all three platform checks
+pass, CI publishes the DMG, Windows ZIP, `SHA256SUMS` and generated notes on
+[GitHub Releases](https://github.com/mikesphar/DynamicTemplates/releases).
+Those assets remain available after CI artifacts expire. Candidates are marked
+as prereleases. A manual workflow run never publishes a release.
+
+If a runner is unavailable, rerun the failed job in the original tag run.
+GitHub also reruns dependent jobs. Leave the tag in place. If publication
+was interrupted, check for a draft before retrying. Never replace a published
+tag. Update `VERSION.txt` for the next development cycle after a stable release.
+
+To verify both downloads, place them beside `SHA256SUMS` and run
+`shasum -a 256 -c SHA256SUMS` on macOS or `sha256sum -c SHA256SUMS` on Linux.
+
 ## Build instructions
 
 GitHub Actions builds `diyp` on Ubuntu 24.04 for pushes to `main` and pull requests.
