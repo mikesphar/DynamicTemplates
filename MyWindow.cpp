@@ -45,7 +45,8 @@ void MyWindow::about()
 	QMessageBox::about
 	(	this,
 		tr("About Dynamic Templates"),
-		tr("This is the Do-It-Yourself Dynamic Template application")
+		tr("Dynamic Templates %1\nCommit %2")
+            .arg(QCoreApplication::applicationVersion(), QStringLiteral(QT_STRINGIFY(DIYP_COMMIT)))
 	) ;
 }
 

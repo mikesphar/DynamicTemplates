@@ -4,6 +4,17 @@
 
 TEMPLATE = app
 TARGET = diyp
+VERSION = $$cat($$PWD/VERSION.txt, lines)
+DIYP_BUILD = $$(DIYP_BUILD)
+DIYP_VERSION = $$(DIYP_VERSION)
+isEmpty(DIYP_VERSION): DIYP_VERSION = $${VERSION}-local
+DIYP_COMMIT = $$(DIYP_COMMIT)
+isEmpty(DIYP_COMMIT): DIYP_COMMIT = $$system(git -C "$$PWD" rev-parse --short=12 HEAD)
+isEmpty(DIYP_COMMIT): DIYP_COMMIT = unknown
+DEFINES += DIYP_VERSION=$$DIYP_VERSION DIYP_COMMIT=$$DIYP_COMMIT
+QMAKE_TARGET_PRODUCT = Dynamic Templates
+QMAKE_TARGET_DESCRIPTION = Dynamic Templates $$DIYP_VERSION
+win32:!isEmpty(DIYP_BUILD): VERSION = $${VERSION}.$$DIYP_BUILD
 RESOURCES += fonts.qrc
 DEPENDPATH += . \
               RenderArea \

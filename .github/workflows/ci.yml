@@ -10,7 +10,26 @@ permissions:
   contents: read
 
 jobs:
+  version:
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.build.outputs.version }}
+      base: ${{ steps.build.outputs.base }}
+      commit: ${{ steps.build.outputs.commit }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: python3 .github/test_version.py
+      - id: build
+        run: python3 .github/version.py
+
   linux:
+    needs: version
+    env:
+      DIYP_VERSION: ${{ needs.version.outputs.version }}
+      DIYP_COMMIT: ${{ needs.version.outputs.commit }}
+      DIYP_BUILD: ${{ github.run_number }}
     name: Build and smoke test (Qt 5)
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -35,6 +54,11 @@ jobs:
         run: python3 .github/smoke.py build/diyp -platform offscreen
 
   macos:
+    needs: version
+    env:
+      DIYP_VERSION: ${{ needs.version.outputs.version }}
+      DIYP_COMMIT: ${{ needs.version.outputs.commit }}
+      DIYP_BUILD: ${{ github.run_number }}
     name: Package macOS (Apple Silicon)
     runs-on: macos-26
     timeout-minutes: 30
@@ -54,6 +78,9 @@ jobs:
           macdeployqt diyp.app -verbose=1
           # Qt 5 deploys libbrotlidec but misses its @rpath dependency.
           cp -L "$(brew --prefix brotli)/lib/libbrotlicommon.1.dylib" diyp.app/Contents/Frameworks/
+          plist=diyp.app/Contents/Info.plist
+          plutil -replace CFBundleShortVersionString -string "${{ needs.version.outputs.base }}" "$plist"
+          plutil -replace CFBundleVersion -string "$DIYP_BUILD" "$plist"
           codesign --force --deep --sign - diyp.app
           codesign --verify --deep --strict diyp.app
 
@@ -64,16 +91,23 @@ jobs:
           cp LICENSE.txt package/
           python3 .github/smoke.py package/diyp.app/Contents/MacOS/diyp
           ln -s /Applications package/Applications
-          hdiutil create -volname "Dynamic Templates" -srcfolder package -format UDZO diyp-macOS-arm64.dmg
-          hdiutil verify diyp-macOS-arm64.dmg
+          hdiutil create -volname "Dynamic Templates" -srcfolder package -format UDZO diyp-${{ env.DIYP_VERSION }}-macOS-arm64.dmg
+          hdiutil verify diyp-${{ env.DIYP_VERSION }}-macOS-arm64.dmg
 
       - uses: actions/upload-artifact@v7
         with:
-          path: diyp-macOS-arm64.dmg
+          path: diyp-${{ env.DIYP_VERSION }}-macOS-arm64.dmg
           archive: false
+          overwrite: true
+          retention-days: ${{ github.event_name == 'pull_request' && 14 || 30 }}
           if-no-files-found: error
 
   windows:
+    needs: version
+    env:
+      DIYP_VERSION: ${{ needs.version.outputs.version }}
+      DIYP_COMMIT: ${{ needs.version.outputs.commit }}
+      DIYP_BUILD: ${{ github.run_number }}
     name: Package Windows (x64)
     runs-on: windows-2022
     timeout-minutes: 30
@@ -117,10 +151,15 @@ jobs:
           Set-Content qt.conf "[Paths]`nPrefix=.`nPlugins=." -Encoding ascii
 
       - name: Test portable application
-        run: py -3 .github/smoke.py build/package/diyp.exe
+        run: |
+          py -3 .github/smoke.py build/package/diyp.exe
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Compress-Archive -Path build/package/* -DestinationPath "diyp-$env:DIYP_VERSION-Windows-x64.zip"
 
       - uses: actions/upload-artifact@v7
         with:
-          name: diyp-Windows-x64
-          path: build/package/
+          path: diyp-${{ env.DIYP_VERSION }}-Windows-x64.zip
+          archive: false
+          overwrite: true
+          retention-days: ${{ github.event_name == 'pull_request' && 14 || 30 }}
           if-no-files-found: error
