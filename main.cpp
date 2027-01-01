@@ -30,6 +30,7 @@ int main(int argc, char *argv[])
 {
 	QTranslator appTrans ;
 	QApplication app(argc, argv);
+    app.setApplicationVersion(QStringLiteral(QT_STRINGIFY(DIYP_VERSION)));
 	
 #if defined(Q_OS_MAC)
 	appTrans.load ( QObject::tr("DIY_Dynamic_Templates_") + QLocale::system().name(), QDir::cleanPath( qApp->applicationDirPath() + "../../../../" ) ) ;

@@ -14,10 +14,10 @@ Open [CI runs](https://github.com/mikesphar/DynamicTemplates/actions/workflows/c
 select a successful run on `main`, and scroll to **Artifacts**. Sign in to GitHub to download.
 Pushes to `main` and pull requests build both packages automatically. You can also select **Run workflow**.
 
-- **Mac with Apple Silicon** — Open `diyp-macOS-arm64.dmg` and drag `diyp.app` to Applications.
+- **Mac with Apple Silicon** — Open `diyp-<version>-macOS-arm64.dmg` and drag `diyp.app` to Applications.
   The app is ad hoc signed and has no Apple notarization. Gatekeeper may require approval
   under System Settings → Privacy & Security.
-- **Windows x64** — Extract the entire `diyp-Windows-x64.zip` and run `diyp.exe` from
+- **Windows x64** — Extract the entire `diyp-<version>-Windows-x64.zip` and run `diyp.exe` from
   the extracted folder. Keep the bundled DLLs and plugin folders alongside it.
   Windows may warn about the unsigned executable.
 
@@ -27,6 +27,18 @@ scheduled to be disabled on May 19, 2027. The build will need a replacement by t
 
 The app includes [Blue Highway D Regular](fonts/README.md) for planner text.
 Qt loads it only for this application. No system font installation is needed.
+
+## Build versions
+
+`VERSION.txt` holds the next release number. CI adds the workflow run number to
+development builds, for example `2.6.0-pr.4.52` for PR #4 and `2.6.0-dev.53` for
+a branch build. Retries reuse the same version. PR downloads last 14 days and
+other CI downloads last 30 days.
+
+About shows the full version and the first 12 characters of the commit built
+(the test merge for PRs). Local builds use `-local`. Rerun qmake and rebuild
+from a clean directory after changing versions. Native file properties use
+the numeric release version and CI build number.
 
 ## Build instructions
 
