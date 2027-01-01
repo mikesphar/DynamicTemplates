@@ -33,7 +33,7 @@ void RenderArea::twoPagePerDayDrawDay ( QPainter* painter, bool leftPage )
 	qreal howManyTall ;
 	qreal howManyFromTop ;
 
-	QFont werdz ( "Blue Highway" ) ;
+	QFont werdz ( theFont.family() ) ;
 	QFont dayz ( "Monaco" ) ;
 	
 	QPen thePen(Qt::white, penWidth, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin);

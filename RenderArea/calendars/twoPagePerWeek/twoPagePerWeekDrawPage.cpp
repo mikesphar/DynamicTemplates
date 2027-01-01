@@ -24,7 +24,7 @@
 #include "RenderArea.h"
 
 void RenderArea::twoPagePerWeekDrawPage ( QPainter* painter, bool leftPage )
-{	QFont foo ( "Blue Highway" ) ;
+{	QFont foo ( theFont.family() ) ;
 	painter->setFont ( foo ) ;
 
 	QDate dateToDraw ;

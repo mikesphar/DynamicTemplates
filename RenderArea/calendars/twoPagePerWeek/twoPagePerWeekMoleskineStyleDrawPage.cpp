@@ -301,7 +301,7 @@ void RenderArea:: drawMoleLandscapeRight ( QPainter* painter, QRectF page, QDate
 }
 
 void RenderArea::twoPagePerWeekMoleskineStyleDrawPage ( QPainter* painter, moleskineType which, bool leftPage )
-{	QFont foo ( "Blue Highway" ) ;
+{	QFont foo ( theFont.family() ) ;
 	painter->setFont ( foo ) ;
 	
 	QDate dateToDraw = today ;

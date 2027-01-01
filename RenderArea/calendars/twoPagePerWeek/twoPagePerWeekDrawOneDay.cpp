@@ -25,7 +25,7 @@
 
 void RenderArea::twoPagePerWeekDrawOneDay ( QRectF theRect, QDate drawDay, QPainter* painter, bool notez )
 {
-	QFont foo ( "Blue Highway" ) ;
+	QFont foo ( theFont.family() ) ;
 	
 	QPen thePen(lineColors[1] , penWidth, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin);
 	QBrush theBrush ( Qt::white, Qt::NoBrush ) ;

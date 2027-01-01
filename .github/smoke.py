@@ -5,6 +5,7 @@ import subprocess
 import sys
 
 env = {key: value for key, value in os.environ.items() if not key.startswith("QT_")}
+env["DIYP_REQUIRE_BUNDLED_FONT"] = "1"
 env["PATH"] = os.path.join(os.environ["SYSTEMROOT"], "System32") if os.name == "nt" else os.defpath
 if sys.platform == "darwin":
     env["QT_DEBUG_PLUGINS"] = "1"

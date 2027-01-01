@@ -23,7 +23,7 @@ void RenderArea::drawLittleMonth ( QPainter* painter, QDate when, QRectF where, 
 {
 	QDate refMonth[7][6] ;
 	QDate localDay ;
-	QFont foo ( "Blue Highway" ) ;
+	QFont foo ( theFont.family() ) ;
 	QFont dayz ( "Monaco" ) ;
 	
 	localDay.setDate ( when.year(), when.month(), 1 ) ;
@@ -162,7 +162,7 @@ void RenderArea::drawLittleMonthMoleskine ( QPainter* painter, QDate when, QRect
 {
 	QDate refMonth[7][6] ;
 	QDate localDay ;
-	QFont foo ( "Blue Highway" ) ;
+	QFont foo ( theFont.family() ) ;
 	QFont dayz ( "Monaco" ) ;
 	
 	localDay.setDate ( when.year(), when.month(), 1 ) ;

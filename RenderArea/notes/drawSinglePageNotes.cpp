@@ -28,7 +28,7 @@
 
 void RenderArea::drawSinglePageNotes ( QPainter* painter )
 {
-	QFont foo ( "Blue Highway" ) ;
+	QFont foo ( theFont.family() ) ;
 	
 	QPen thePen(Qt::white, penWidth, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin);
 	QBrush theBrush ( Qt::white, Qt::SolidPattern ) ;

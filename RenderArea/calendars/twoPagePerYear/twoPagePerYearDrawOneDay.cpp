@@ -27,7 +27,7 @@
 void RenderArea::twoPagePerYearDrawOneDay ( QRectF theRect, QDate drawDay, QPainter* painter, bool greyOut )
 {	painter->save() ;
 
-	QFont foo ( tr("Blue Highway") ) ;
+	QFont foo ( theFont.family() ) ;
 	QColor c2 ;
 
 	painter->setFont ( foo ) ;

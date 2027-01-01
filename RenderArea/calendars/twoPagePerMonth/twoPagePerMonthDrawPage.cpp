@@ -26,7 +26,7 @@
 void RenderArea::twoPagePerMonthDrawPage ( QPainter* painter, bool leftPage )
 {
 	
-	QFont foo ( "Blue Highway" ) ;
+	QFont foo ( theFont.family() ) ;
 	
 	QPen thePen ( Qt::white, penWidth, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin);
 	QBrush theBrush ( Qt::white, Qt::SolidPattern ) ;
@@ -288,7 +288,7 @@ void RenderArea::twoPagePerMonthDrawPage ( QPainter* painter, bool leftPage )
 void RenderArea::twoPagePerMonthDrawLandscapePage ( QPainter* painter, bool topPage )
 {
 	
-	QFont foo ( "Blue Highway" ) ;
+	QFont foo ( theFont.family() ) ;
 	
 	QPen thePen ( Qt::white, penWidth, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin);
 	QBrush theBrush ( Qt::white, Qt::SolidPattern ) ;
